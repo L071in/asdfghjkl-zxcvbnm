@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>点单台</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:#e9ebee;color:#1f2329;display:flex;justify-content:center;overflow:hidden;
+  }
+  :root{
+    --primary:#5cb85c;
+    --primary-dark:#4a9d4a;
+    --primary-light:#eef8ee;
+    --primary-glow:rgba(92,184,92,.35);
+    --text:#1f2329;--sub:#8a9099;--line:#eceef1;
+  }
+  #app{
+    width:100%;max-width:540px;height:100vh;height:100dvh;background:#f4f5f7;
+    display:flex;flex-direction:column;position:relative;overflow:hidden;
+    box-shadow:0 0 30px rgba(0,0,0,.08);
+  }
+
+  /* ================= 顶栏 ================= */
+  .topbar{
+    display:flex;flex-direction:column;gap:6px;
+    padding:13px 14px 10px;background:#fff;flex:none;
+    border-bottom:1px solid #f2f4f2;
+  }
+  .top-row1{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand-name{
+    flex:1;min-width:0;
+    font-size:32px;font-weight:800;color:#0d0d0d;letter-spacing:.5px;line-height:1.15;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;
+  }
+  .orders-btn{
+    display:flex;align-items:center;gap:5px;flex:none;
+    border:none;background:#f1f6f1;color:#41833f;
+    border-radius:17px;height:34px;padding:0 14px;
+    font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;
+    transition:background .15s;
+  }
+  .orders-btn:active{background:#e2efe2}
+
+  .top-row2{display:flex;align-items:center;gap:8px}
+
+  .enter-code-btn{
+    flex:none;width:30px;height:30px;border-radius:9px;border:1px solid #e5e8ec;
+    background:#f7f9f7;color:#41833f;font-size:14px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    font-family:inherit;transition:background .15s;
+  }
+  .enter-code-btn:active{background:#e8f0e8}
+
+  .search-box{
+    flex:1;min-width:0;display:flex;align-items:center;gap:6px;
+    height:30px;padding:0 2px;background:transparent;border:none;box-shadow:none;
+  }
+  .search-box input{
+    flex:1;min-width:0;border:none;background:transparent;outline:none;
+    font-size:14px;color:#1f2329;font-family:inherit;padding:0;height:30px;line-height:30px;
+  }
+  .search-box input::placeholder{color:#b2b8bd}
+  .clear-search{
+    border:none;background:#c9ced4;color:#fff;width:16px;height:16px;border-radius:50%;
+    font-size:10px;line-height:1;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;padding:0;flex:none;
+  }
+
+  .invite-btn{
+    position:relative;display:flex;align-items:center;justify-content:center;gap:4px;flex:none;
+    background:#eef8ee;color:#41833f;border:1px solid #d5ebd5;
+    height:34px;padding:0 12px;border-radius:17px;
+    font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;
+    transition:background .15s,transform .1s;
+  }
+  .invite-btn:active{background:#e0f1e0;transform:scale(.96)}
+  .invite-dot{
+    position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;
+    background:#ff3b30;border:1.5px solid #fff;
+  }
+
+  .add-btn{
+    display:flex;align-items:center;justify-content:center;gap:5px;flex:none;
+    background:var(--primary);color:#fff;border:none;
+    height:34px;padding:0 15px;border-radius:17px;
+    font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;
+    box-shadow:0 3px 10px var(--primary-glow);
+    transition:background .15s,transform .1s;
+  }
+  .add-btn .plus{
+    font-size:18px;font-weight:400;line-height:1;color:#fff;
+    display:inline-block;margin-top:-2px;
+  }
+  .add-btn:active{background:var(--primary-dark);transform:scale(.96)}
+
+  /* 受邀横幅 */
+  .guest-banner{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 14px;background:linear-gradient(135deg,#e8f5e8,#f3fbf3);
+    border-bottom:1px solid #d5ebd5;flex:none;
+  }
+  .gb-avatar{
+    width:36px;height:36px;border-radius:50%;background:#fff;flex:none;
+    display:flex;align-items:center;justify-content:center;font-size:20px;
+    box-shadow:0 1px 4px rgba(0,0,0,.08);overflow:hidden;
+  }
+  .gb-avatar img{width:100%;height:100%;object-fit:cover}
+  .gb-text{flex:1;min-width:0}
+  .gb-title{font-size:13px;font-weight:700;color:#2e6b2e;
+            white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gb-sub{font-size:11px;color:#6b9b6b;margin-top:2px;
+          white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gb-btn{
+    flex:none;border:none;background:#5cb85c;color:#fff;border-radius:14px;
+    padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;
+  }
+  .gb-close{
+    flex:none;border:none;background:transparent;color:#9aa1a9;font-size:14px;
+    cursor:pointer;padding:4px;
+  }
+
+  /* ================= 主体 ================= */
+  .main{flex:1;display:flex;overflow:hidden;background:#f4f5f7}
+
+  .sidebar{
+    width:92px;flex:none;background:#eef0f3;display:flex;flex-direction:column;overflow:hidden;
+  }
+  .cat-list{flex:1;overflow-y:auto;padding:6px 0 8px;scrollbar-width:none}
+  .cat-list::-webkit-scrollbar{display:none}
+  .cat{
+    display:block;width:100%;border:none;background:transparent;padding:15px 4px;
+    font-size:13px;color:#5c636b;text-align:center;cursor:pointer;line-height:1.3;
+    border-left:3px solid transparent;transition:.15s;font-family:inherit;
+  }
+  .cat.active{background:#fff;color:#111;font-weight:700;border-left-color:var(--primary)}
+
+  .side-bottom{
+    flex:none;display:flex;flex-direction:column;align-items:center;
+    padding:14px 0 calc(34px + env(safe-area-inset-bottom));
+    border-top:1px solid #e5e8ec;background:#eef0f3;
+  }
+  .side-cart-btn{
+    position:relative;width:54px;height:54px;border-radius:50%;border:none;
+    background:#fff;color:#1f2329;cursor:pointer;padding:0;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 12px rgba(0,0,0,.13),0 1px 3px rgba(0,0,0,.07);
+    transition:transform .13s,box-shadow .13s;
+  }
+  .side-cart-btn:active{transform:scale(.92);box-shadow:0 1px 5px rgba(0,0,0,.14)}
+  .side-cart-btn svg{display:block}
+  .badge{
+    position:absolute;top:-3px;right:-4px;min-width:20px;height:20px;border-radius:10px;
+    background:#ff3b30;color:#fff;font-size:11px;font-weight:700;padding:0 5px;
+    display:flex;align-items:center;justify-content:center;border:2px solid #fff;
+    box-shadow:0 2px 5px rgba(255,59,48,.4);
+  }
+
+  .content{flex:1;overflow-y:auto;padding:10px 12px 24px;-webkit-overflow-scrolling:touch}
+
+  /* ================= 菜品卡片 ================= */
+  .dish{
+    display:flex;gap:10px;background:#fff;border-radius:14px;padding:10px;margin-bottom:10px;
+    position:relative;box-shadow:0 1px 2px rgba(0,0,0,.04);
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    transition:transform .12s,background .12s;
+  }
+  .dish.pressing{transform:scale(.97);background:#f3faf3}
+  .dish-thumb{
+    width:56px;height:56px;border-radius:12px;background:var(--primary-light);flex:none;
+    display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;
+  }
+  .dish-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .dish-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .dish-name{font-size:15px;font-weight:600;margin-bottom:3px;
+             white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dish-desc{font-size:12px;color:var(--sub);margin-bottom:5px;
+             white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dish-price-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .dish-price{color:var(--primary-dark);font-weight:800;font-size:15px}
+  .dish-stars{font-size:12px;color:#ffb400;letter-spacing:1px}
+  .dish-ctrl{display:flex;align-items:center;gap:7px;align-self:center}
+  .step{
+    width:26px;height:26px;border-radius:50%;font-size:16px;line-height:1;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    background:#fff;color:var(--primary);border:1.5px solid var(--primary);padding:0;
+  }
+  .step.plus{background:var(--primary);color:#fff;border-color:var(--primary);
+             box-shadow:0 2px 6px var(--primary-glow)}
+  .step:active{transform:scale(.9)}
+  .qty{font-size:14px;font-weight:600;min-width:16px;text-align:center}
+
+  .empty{text-align:center;color:#9aa1a9;font-size:14px;padding:60px 16px;line-height:1.9}
+
+  /* ================= 弹层 ================= */
+  .mask{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;
+        transition:.2s;z-index:40}
+  .mask.active{opacity:1;pointer-events:auto}
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;
+    transform:translateY(105%);transition:transform .28s cubic-bezier(.3,1,.4,1);
+    z-index:50;max-height:90%;display:flex;flex-direction:column;
+  }
+  .sheet.active{transform:translateY(0)}
+  .sheet-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 16px 8px;font-size:16px;font-weight:600;flex:none;
+  }
+  .close-btn{border:none;background:transparent;font-size:17px;color:#9aa1a9;cursor:pointer;padding:4px}
+  .sheet-body{padding:6px 16px 24px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+  /* ================= 表单 ================= */
+  label{display:block;font-size:13px;color:#5a6169;margin:14px 0 6px;font-weight:500}
+  input[type=text],input[type=number],input:not([type]){
+    width:100%;border:1px solid #e2e5e9;border-radius:10px;padding:12px;font-size:15px;
+    outline:none;background:#fafbfc;font-family:inherit;color:#1f2329;
+  }
+  input:focus{border-color:var(--primary);background:#fff}
+  .uploader{display:flex;gap:12px;align-items:center}
+  .up-preview{
+    width:64px;height:64px;border-radius:12px;background:#f6f7f9;border:1px dashed #d8dce1;
+    display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex:none;
+  }
+  .up-preview img{width:100%;height:100%;object-fit:cover;display:block}
+  .up-actions{display:flex;flex-direction:column;gap:8px}
+  .up-btn{
+    border:1px solid #e0e3e7;background:#fff;border-radius:9px;padding:8px 14px;
+    font-size:13px;cursor:pointer;color:#333;font-family:inherit;
+  }
+  .up-btn.ghost{color:#8a9099}
+  .emoji-row{display:flex;flex-wrap:wrap;gap:8px}
+  .emoji-row button{
+    width:42px;height:42px;border-radius:10px;border:1px solid #e2e5e9;background:#fafbfc;
+    font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .emoji-row button.sel{border-color:var(--primary);background:var(--primary-light);
+                        box-shadow:0 0 0 2px rgba(92,184,92,.16)}
+
+  .star-picker{display:flex;gap:6px;padding:6px 0;align-items:center;flex-wrap:wrap}
+  .star-picker button{
+    background:none;border:none;font-size:30px;color:#dcdfe3;cursor:pointer;
+    padding:0 2px;line-height:1;transition:color .15s;font-family:inherit;
+  }
+  .star-picker button.on{color:#ffb400}
+  .star-picker .clear-stars{
+    font-size:12px;color:#8a9099;background:#f2f3f5;border-radius:10px;
+    padding:5px 10px;margin-left:6px;font-weight:500;
+  }
+
+  .switch-row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 14px;background:#fafbfc;border-radius:10px;border:1px solid #e2e5e9;
+    margin-top:6px;font-size:14px;color:#333;cursor:pointer;
+  }
+  .switch-row + .switch-row{margin-top:8px}
+  .switch-row .sr-text{flex:1;min-width:0}
+  .switch-row .sr-hint{display:block;font-size:11px;color:#8a9099;margin-top:3px;line-height:1.5}
+  .switch{
+    position:relative;width:46px;height:26px;border-radius:13px;background:#d8dce1;
+    cursor:pointer;transition:background .2s;flex:none;display:block;
+  }
+  .switch.on{background:var(--primary)}
+  .switch-dot{
+    position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;
+    background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);
+  }
+  .switch.on .switch-dot{transform:translateX(20px)}
+
+  .primary-btn{
+    width:100%;border:none;background:var(--primary);color:#fff;padding:14px;
+    border-radius:12px;font-size:16px;font-weight:600;margin-top:20px;cursor:pointer;
+    font-family:inherit;box-shadow:0 4px 12px var(--primary-glow);
+  }
+  .primary-btn:active{background:var(--primary-dark)}
+  .tip{font-size:12px;color:#b0b6bd;text-align:center;margin-top:14px;line-height:1.6}
+
+  .storage-hint{
+    font-size:11px;color:#b0b6bd;text-align:center;margin-top:6px;line-height:1.5;
+    padding:0 4px;
+  }
+  .storage-hint.warn{color:#e08a00}
+
+  /* ================= 购物车面板 ================= */
+  .cart-item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .ci-icon{width:44px;height:44px;border-radius:10px;background:var(--primary-light);flex:none;overflow:hidden;
+           display:flex;align-items:center;justify-content:center;font-size:20px}
+  .ci-icon img{width:100%;height:100%;object-fit:cover}
+  .ci-main{flex:1;min-width:0;font-size:15px;font-weight:500}
+  .ci-price{font-size:12px;color:var(--sub);font-weight:400;margin-top:2px}
+  .ci-ctrl{display:flex;align-items:center;gap:7px}
+  .cart-foot{
+    display:flex;align-items:center;gap:10px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);flex:none;
+  }
+  .cf-label{font-size:12px;color:var(--sub)}
+  .cf-total{font-size:19px;font-weight:800;color:var(--primary-dark)}
+  .cf-total.star-total{font-size:22px;letter-spacing:2px;color:#ffb400}
+  .clear-btn{
+    border:none;background:#f2f3f5;color:#5a6169;border-radius:12px;
+    padding:13px 16px;font-size:14px;cursor:pointer;font-family:inherit;
+  }
+  .cart-foot .primary-btn{margin-top:0;width:auto;padding:13px 26px;flex:none}
+
+  /* ================= 对话框 ================= */
+  .dialog-mask{
+    position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:80;
+    opacity:0;pointer-events:none;transition:.2s;
+  }
+  .dialog-mask.active{opacity:1;pointer-events:auto}
+  .dialog{
+    position:absolute;top:50%;left:50%;width:min(340px,88vw);background:#fff;border-radius:16px;
+    padding:20px;z-index:81;opacity:0;pointer-events:none;
+    transform:translate(-50%,-50%) scale(.92);transition:.2s;
+  }
+  .dialog.active{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+  .dlg-title{font-size:16px;font-weight:700;margin-bottom:12px}
+  .dlg-text{font-size:13px;color:#6b7280;line-height:1.6;margin-bottom:18px}
+  .dlg-actions{display:flex;gap:10px;margin-top:16px}
+  .dlg-btn{
+    flex:1;border:none;border-radius:10px;padding:11px;font-size:14px;font-weight:600;
+    background:#f2f3f5;color:#4b5563;cursor:pointer;font-family:inherit;
+  }
+  .dlg-btn.primary{background:var(--primary);color:#fff}
+  .dlg-btn.danger{background:#ff3b30;color:#fff}
+
+  /* 邀请码/回执码 tab */
+  .code-tabs{display:flex;gap:8px;margin-bottom:12px}
+  .code-tab{
+    flex:1;border:1.5px solid #e2e5e9;background:#fafbfc;border-radius:10px;
+    padding:10px 6px;font-size:13px;font-weight:600;cursor:pointer;
+    font-family:inherit;color:#5a6169;transition:.15s;
+  }
+  .code-tab.active{
+    border-color:var(--primary);background:var(--primary-light);color:#2e6b2e;
+    box-shadow:0 0 0 2px rgba(92,184,92,.12);
+  }
+  .code-tab-hint{font-size:12px;color:#8a9099;margin-bottom:10px;line-height:1.5}
+
+  /* 可粘贴长同步码的输入框 */
+  .code-input-area{
+    width:100%;min-height:80px;max-height:150px;border:1px solid #e2e5e9;border-radius:10px;
+    padding:12px;font-size:13px;font-family:monospace;line-height:1.6;
+    outline:none;background:#fafbfc;color:#1f2329;resize:vertical;
+    word-break:break-all;
+  }
+  .code-input-area:focus{border-color:var(--primary);background:#fff}
+
+  /* 长按菜品操作菜单 */
+  .action-btns{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+  .action-btn{
+    width:100%;border:none;border-radius:11px;padding:13px;font-size:15px;font-weight:600;
+    background:#f2f3f5;color:#333;cursor:pointer;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .action-btn:active{background:#e8eaed}
+  .action-btn.danger{background:#fff0f0;color:#e5484d}
+  .action-btn.cancel{background:#fff;color:#8a9099;font-weight:500}
+
+  /* ================= 邀请面板 ================= */
+  .profile-edit{display:flex;gap:14px;align-items:center;padding:8px 0 4px}
+  .avatar-preview{
+    width:58px;height:58px;border-radius:50%;background:#eef8ee;flex:none;
+    display:flex;align-items:center;justify-content:center;font-size:30px;
+    border:2px solid #d5ebd5;overflow:hidden;
+  }
+  .avatar-preview img{width:100%;height:100%;object-fit:cover}
+  .profile-fields{flex:1;min-width:0}
+  .profile-fields label{margin-top:0;margin-bottom:5px}
+  .avatar-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .avatar-row button{
+    width:42px;height:42px;border-radius:50%;border:1.5px solid #e2e5e9;background:#fafbfc;
+    font-size:21px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;
+    transition:.15s;overflow:hidden;
+  }
+  .avatar-row button.sel{border-color:#5cb85c;background:#eef8ee;
+                          box-shadow:0 0 0 2px rgba(92,184,92,.16)}
+  .avatar-row button img{width:100%;height:100%;object-fit:cover}
+  .avatar-row .avatar-upload{
+    background:#f0f6f0;border-color:#b8ddb8;color:#41833f;font-size:17px;
+  }
+  .avatar-row .avatar-upload.sel{border-color:#5cb85c;background:#eef8ee;
+                                  box-shadow:0 0 0 2px rgba(92,184,92,.16)}
+
+  .code-row{display:flex;gap:10px;align-items:center;margin-top:4px}
+  .code-box{
+    flex:1;border:1.5px dashed #b8ddb8;background:#f4fbf4;border-radius:10px;
+    padding:12px;text-align:center;font-size:19px;font-weight:800;letter-spacing:4px;
+    color:#3a7d3a;font-family:monospace;
+  }
+  .copy-btn{
+    flex:none;border:none;background:#5cb85c;color:#fff;border-radius:10px;
+    padding:13px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;
+  }
+  .share-actions{display:flex;gap:10px;margin-top:18px}
+  .share-btn{
+    flex:1;border:none;border-radius:11px;padding:13px;font-size:14px;font-weight:600;
+    cursor:pointer;font-family:inherit;background:#f2f3f5;color:#333;
+  }
+  .share-btn.primary{background:#5cb85c;color:#fff;box-shadow:0 3px 10px rgba(92,184,92,.35)}
+  .received-entry{
+    width:100%;display:flex;align-items:center;justify-content:space-between;
+    margin-top:20px;border:1px solid #e2e5e9;background:#fff;border-radius:12px;
+    padding:14px 16px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;color:#333;
+  }
+  .received-count{
+    background:#5cb85c;color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;
+  }
+  .demo-btn{
+    width:100%;margin-top:10px;border:1px dashed #d0d5da;background:#fafbfc;color:#8a9099;
+    border-radius:11px;padding:11px;font-size:13px;cursor:pointer;font-family:inherit;
+  }
+
+  .invite-help{
+    background:#f4fbf4;border-radius:10px;padding:12px 14px;
+    font-size:12px;color:#41833f;line-height:1.75;margin-top:14px;
+  }
+  .invite-help b{color:#2e6b2e}
+  .invite-help .hl{
+    display:inline-block;background:#fff;border:1px solid #d5ebd5;
+    border-radius:6px;padding:0 6px;margin:0 2px;font-family:monospace;
+    font-weight:700;color:#3a7d3a;
+  }
+
+  /* ================= 回执面板 ================= */
+  .receipt-tip{
+    background:#f4fbf4;border-radius:10px;padding:13px 15px;font-size:12px;
+    color:#41833f;line-height:1.75;margin-bottom:14px;
+  }
+  .receipt-tip-title{font-weight:700;margin-bottom:6px;font-size:13px;color:#2e6b2e}
+  .receipt-tip-line{color:#5a8b5a;margin-top:2px}
+
+  /* 同步码显示框 */
+  .sync-code-box{
+    width:100%;min-height:96px;max-height:170px;
+    border:2px dashed #b8ddb8;background:#f4fbf4;border-radius:12px;
+    padding:12px;font-size:13px;font-family:monospace;color:#3a7d3a;
+    line-height:1.65;resize:none;outline:none;word-break:break-all;
+    -webkit-user-select:text;user-select:text;
+  }
+  .sync-code-label{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:12px;color:#8a9099;margin-bottom:6px;
+  }
+  .sync-code-label b{color:#2e6b2e}
+  .same-device-tip{
+    text-align:center;font-size:11px;color:#b0b6bd;margin-top:14px;line-height:1.7;
+  }
+  .same-device-tip b{
+    font-family:monospace;color:#3a7d3a;letter-spacing:2px;
+    background:#f4fbf4;border-radius:6px;padding:1px 6px;
+  }
+  .share-btn-full{
+    width:100%;border:none;border-radius:12px;padding:14px;font-size:15px;
+    font-weight:600;cursor:pointer;font-family:inherit;background:#f2f3f5;color:#333;
+    margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .share-btn-full:active{background:#e5e8eb}
+
+  /* ================= 收到的订单卡片 ================= */
+  .recv-card{
+    background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;
+    box-shadow:0 1px 4px rgba(0,0,0,.05);border-left:4px solid #5cb85c;
+  }
+  .recv-card.handled{border-left-color:#c9ced4;opacity:.72}
+  .recv-head{display:flex;align-items:center;gap:10px}
+  .recv-avatar{
+    width:40px;height:40px;border-radius:50%;background:#eef8ee;flex:none;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;font-size:21px;
+  }
+  .recv-avatar img{width:100%;height:100%;object-fit:cover}
+  .recv-info{flex:1;min-width:0}
+  .recv-name{font-size:15px;font-weight:700;color:#1f2329}
+  .recv-time{font-size:11px;color:#9aa1a9;margin-top:2px}
+  .recv-total{font-size:16px;font-weight:800;color:#4a9d4a;flex:none}
+  .recv-items{
+    margin-top:10px;padding:9px 10px;background:#f7f9f7;border-radius:9px;
+    font-size:13px;color:#5a6169;line-height:1.6;
+  }
+  .recv-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+  .recv-badge{
+    font-size:11px;font-weight:700;padding:3px 9px;border-radius:9px;
+    background:#fff4e5;color:#e08a00;
+  }
+  .recv-badge.done{background:#eef0f3;color:#8a9099}
+  .recv-handle{
+    border:none;background:#eef8ee;color:#41833f;border-radius:9px;
+    padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;
+  }
+
+  /* 受邀者设置昵称头像 */
+  .guest-avatar-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .guest-avatar-row button{
+    width:38px;height:38px;border-radius:50%;border:1.5px solid #e2e5e9;background:#fafbfc;
+    font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;
+    overflow:hidden;
+  }
+  .guest-avatar-row button.sel{border-color:#5cb85c;background:#eef8ee}
+  .guest-avatar-row button img{width:100%;height:100%;object-fit:cover}
+  .guest-avatar-row .avatar-upload{
+    background:#f0f6f0;border-color:#b8ddb8;color:#41833f;font-size:16px;
+  }
+  .guest-avatar-row .avatar-upload.sel{border-color:#5cb85c;background:#eef8ee}
+
+  /* ================= 订单收据 ================= */
+  #ordersBody{background:#f1f3f5;padding:22px 16px 44px}
+  .receipt{
+    position:relative;background:#fff;padding:22px 18px 16px;margin:16px 0 26px;
+    font-family:"SFMono-Regular","Menlo","Consolas","Courier New",monospace;
+    color:#222;box-shadow:0 2px 12px rgba(0,0,0,.07);
+  }
+  .receipt::before,.receipt::after{
+    content:'';position:absolute;left:0;right:0;height:8px;
+    background-repeat:repeat-x;background-size:16px 8px;
+  }
+  .receipt::before{
+    top:-8px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 8L8 0l8 8z' fill='%23ffffff'/%3E%3C/svg%3E");
+  }
+  .receipt::after{
+    bottom:-8px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 0l8 8 8-8z' fill='%23ffffff'/%3E%3C/svg%3E");
+  }
+  .rc-shop{text-align:center;font-size:18px;font-weight:800;letter-spacing:2px;color:#111}
+  .rc-tag{text-align:center;font-size:11px;color:#aaa;letter-spacing:4px;margin-top:6px}
+  .rc-time{text-align:center;font-size:12px;color:#888;margin-top:10px}
+  .rc-dash{border-top:1px dashed #cfd4da;margin:12px 0}
+  .rc-row{display:flex;font-size:13px;padding:4px 0;align-items:baseline}
+  .rc-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rc-qty{width:44px;text-align:right;color:#777}
+  .rc-amt{width:76px;text-align:right}
+  .rc-head{font-size:11px;color:#aaa;letter-spacing:1px}
+  .rc-total{display:flex;justify-content:space-between;font-size:16px;font-weight:800;padding:4px 0}
+  .rc-total.star-total{color:#ffb400}
+  .rc-review{margin-top:4px}
+  .rc-review-title{font-size:11px;color:#999;letter-spacing:2px;margin-bottom:8px}
+  .stars{display:flex;gap:2px;margin-bottom:8px}
+  .star{
+    background:none;border:none;font-size:24px;color:#dcdfe3;cursor:pointer;
+    padding:0 2px;line-height:1;font-family:inherit;
+  }
+  .star.on{color:#ffb400}
+  .rc-comment{
+    width:100%;border:1px solid #e3e6e9;border-radius:8px;padding:8px;font-size:13px;
+    font-family:inherit;resize:vertical;min-height:56px;background:#fafbfc;outline:none;color:#333;
+  }
+  .rc-comment:focus{border-color:var(--primary);background:#fff}
+  .rc-save{
+    margin-top:8px;width:100%;border:none;background:#f0f2f4;color:#333;font-weight:700;
+    padding:9px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;
+  }
+  .rc-thanks{text-align:center;font-size:11px;color:#aaa;letter-spacing:2px;margin-top:16px}
+
+  /* ================= Toast ================= */
+  #toast{
+    position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.9);
+    background:rgba(0,0,0,.82);color:#fff;padding:12px 20px;border-radius:12px;
+    font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:99;
+    white-space:nowrap;max-width:80%;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+  @media (max-width:390px){
+    .brand-name{font-size:26px}
+    .add-btn{padding:0 12px;font-size:13px}
+    .invite-btn{padding:0 10px;font-size:12px}
+    .orders-btn{padding:0 11px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="top-row1">
+      <div class="brand-name" id="brandName">我的餐厅</div>
+      <button class="orders-btn" id="btnOrders">🧾 历史订单</button>
+    </div>
+    <div class="top-row2">
+      <button class="enter-code-btn" id="btnEnterCode" title="输入邀请码 / 同步码">🎫</button>
+      <div class="search-box">
+        <input id="searchInput" type="text" placeholder="搜索菜品名称、描述…">
+        <button class="clear-search" id="clearSearch" style="display:none">✕</button>
+      </div>
+      <button class="invite-btn" id="btnInvite">
+        👥 邀请
+        <span class="invite-dot" id="inviteDot" style="display:none"></span>
+      </button>
+      <button class="add-btn" id="btnAdd"><span class="plus">+</span>菜谱</button>
+    </div>
+  </header>
+
+  <!-- 受邀横幅 -->
+  <div class="guest-banner" id="guestBanner" style="display:none">
+    <div class="gb-avatar" id="gbAvatar">🙂</div>
+    <div class="gb-text">
+      <div class="gb-title" id="gbTitle">受邀点单中</div>
+      <div class="gb-sub" id="gbSub">下单后将发送给邀请人</div>
+    </div>
+    <button class="gb-btn" id="gbEdit">设置昵称</button>
+    <button class="gb-close" id="gbClose">✕</button>
+  </div>
+
+  <!-- 主体 -->
+  <div class="main">
+    <aside class="sidebar">
+      <div class="cat-list" id="cats"></div>
+      <div class="side-bottom">
+        <button class="side-cart-btn" id="sideCart" title="购物车">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none"
+               stroke="#1f2329" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="20" r="1.4"/>
+            <circle cx="17" cy="20" r="1.4"/>
+            <path d="M3 3h2l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h7.6a1.6 1.6 0 0 0 1.6-1.2L21 7H6"/>
+          </svg>
+          <span class="badge" id="badge" style="display:none">0</span>
+        </button>
+      </div>
+    </aside>
+    <main class="content" id="menuList"></main>
+  </div>
+
+  <div class="mask" id="mask"></div>
+
+  <!-- 添加 / 编辑菜品 -->
+  <div class="sheet" id="itemSheet">
+    <div class="sheet-head"><span id="itemSheetTitle">添加菜谱</span><button class="close-btn" data-close>✕</button></div>
+    <div class="sheet-body">
+      <label>菜名 *</label>
+      <input id="fName" placeholder="例如：番茄炒蛋" maxlength="20">
+      <label>价格（元）*</label>
+      <input id="fPrice" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+      <label>分类</label>
+      <input id="fCat" list="catOptions" placeholder="例如：热菜 / 主食 / 饮品" maxlength="10">
+      <datalist id="catOptions"></datalist>
+      <label>描述</label>
+      <input id="fDesc" placeholder="选填，例如：酸甜可口，招牌必点" maxlength="30">
+
+      <label>菜品图片</label>
+      <div class="uploader">
+        <div class="up-preview" id="upPreview">🍽️</div>
+        <div class="up-actions">
+          <button type="button" class="up-btn" id="btnUpload">选择图片</button>
+          <button type="button" class="up-btn ghost" id="btnRemoveImg">移除图片</button>
+        </div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+
+      <label>图标（无图片时显示）</label>
+      <div class="emoji-row" id="emojiRow"></div>
+
+      <label>推荐指数</label>
+      <div class="star-picker" id="starPicker"></div>
+
+      <label>价格显示</label>
+      <div class="switch-row" id="hidePriceRow">
+        <div class="sr-text">
+          隐藏本菜品价格
+          <span class="sr-hint">开启后该菜品在菜单与购物车不显示单价，合计仍按填写价格计算</span>
+        </div>
+        <span class="switch" id="hidePriceSwitch"><span class="switch-dot"></span></span>
+      </div>
+      <div class="switch-row" id="hideAllPriceRow">
+        <div class="sr-text">
+          一键隐藏所有菜品价格
+          <span class="sr-hint">开启后所有菜品、购物车结算与订单小票均不显示价格，合计显示为 ★</span>
+        </div>
+        <span class="switch" id="hideAllPriceSwitch"><span class="switch-dot"></span></span>
+      </div>
+
+      <button class="primary-btn" id="btnSaveItem">保存</button>
+      <div class="storage-hint" id="storageHint"></div>
+      <div class="tip">💡 长按菜品卡片可修改或删除；长按顶部餐厅名可修改名称</div>
+    </div>
+  </div>
+
+  <!-- 购物车 -->
+  <div class="sheet" id="cartSheet">
+    <div class="sheet-head"><span>已选菜品</span><button class="close-btn" data-close>✕</button></div>
+    <div class="sheet-body" id="cartBody"></div>
+    <div class="cart-foot" id="cartFoot">
+      <div style="flex:1">
+        <div class="cf-label">合计</div>
+        <div class="cf-total" id="cartSum">¥0.00</div>
+      </div>
+      <button class="clear-btn" id="btnClearCart">清空</button>
+      <button class="primary-btn" id="btnConfirm">确认下单</button>
+    </div>
+  </div>
+
+  <!-- 订单小票 -->
+  <div class="sheet" id="ordersSheet">
+    <div class="sheet-head"><span>订单小票</span><button class="close-btn" data-close>✕</button></div>
+    <div class="sheet-body" id="ordersBody"></div>
+  </div>
+
+  <!-- 邀请面板 -->
+  <div class="sheet" id="inviteSheet">
+    <div class="sheet-head"><span>邀请好友下单</span><button class="close-btn" data-close>✕</button></div>
+    <div class="sheet-body">
+      <div class="profile-edit">
+        <div class="avatar-preview" id="avatarPreview">😀</div>
+        <div class="profile-fields">
+          <label>我的昵称</label>
+          <input id="inviteNickname" maxlength="12" placeholder="给好友展示的昵称">
+        </div>
+      </div>
+
+      <label>选择我的头像</label>
+      <div class="avatar-row" id="avatarRow"></div>
+
+      <label>我的邀请码</label>
+      <div class="code-row">
+        <div class="code-box" id="inviteCodeBox">ABC123</div>
+        <button class="copy-btn" id="btnCopyCode">复制</button>
+      </div>
+
+      <div class="share-actions">
+        <button class="share-btn primary" id="btnShareLink">🔗 复制邀请链接</button>
+        <button class="share-btn" id="btnShareSys">📤 分享</button>
+      </div>
+
+      <div class="invite-help" id="inviteHelp">
+        <div style="font-weight:700;margin-bottom:4px">怎么把订单同步回来？</div>
+        ① 好友打开邀请链接，或点 🎫 输入邀请码 <span class="hl" id="helpCode">ABC123</span> 点单<br>
+        ② 好友下单后会生成一段 <b>同步码</b>，让对方复制后通过微信/短信发给你<br>
+        ③ 你打开首页点 🎫，选择「同步码」粘贴即可看到订单
+      </div>
+
+      <button class="received-entry" id="btnReceived">
+        <span>📥 收到的订单</span>
+        <span class="received-count" id="receivedCount">0</span>
+      </button>
+      <button class="demo-btn" id="btnDemoOrder">🎲 模拟好友下单（演示效果）</button>
+    </div>
+  </div>
+
+  <!-- 收到的订单 -->
+  <div class="sheet" id="receivedSheet">
+    <div class="sheet-head"><span>收到的订单</span><button class="close-btn" data-close>✕</button></div>
+    <div class="sheet-body" id="receivedBody"></div>
+  </div>
+
+  <!-- 回执面板（受邀者下单后） -->
+  <div class="sheet" id="receiptSheet">
+    <div class="sheet-head"><span>订单已提交 ✔</span><button class="close-btn" data-close>✕</button></div>
+    <div class="sheet-body">
+      <div class="receipt-tip">
+        <div class="receipt-tip-title">📨 把同步码发给邀请人</div>
+        <div class="receipt-tip-line">• 复制下方同步码，通过微信/短信发给邀请人</div>
+        <div class="receipt-tip-line">• 对方打开本页面点 🎫，选择「同步码」粘贴即可看到订单</div>
+        <div class="receipt-tip-line">• 同步码是纯文本，不依赖链接，任何聊天工具都能传</div>
+      </div>
+
+      <div class="sync-code-label">
+        <span>订单同步码</span>
+        <b>整段复制</b>
+      </div>
+      <textarea id="syncCodeBox" readonly class="sync-code-box" spellcheck="false"></textarea>
+
+      <button class="primary-btn" id="btnCopySync" style="margin-top:16px">📋 复制同步码</button>
+      <button class="share-btn-full" id="btnShareSync">📤 发送给邀请人</button>
+
+      <div class="same-device-tip">
+        同一设备也可用回执码：<b id="receiptCodeBox">------</b><br>
+        （在 🎫 中选择「同步码」，输入这 6 位即可）
+      </div>
+    </div>
+  </div>
+
+  <!-- 长按菜品操作菜单 -->
+  <div class="dialog-mask" id="actionMask"></div>
+  <div class="dialog" id="actionDialog">
+    <div class="dlg-title" id="actionTitle">菜品操作</div>
+    <div class="action-btns">
+      <button class="action-btn" id="actionEdit">✏️ 修改菜品</button>
+      <button class="action-btn danger" id="actionDelete">🗑️ 删除菜品</button>
+      <button class="action-btn cancel" id="actionCancel">取消</button>
+    </div>
+  </div>
+
+  <!-- 删除确认 -->
+  <div class="dialog-mask" id="dlgMask"></div>
+  <div class="dialog" id="dlgDelete">
+    <div class="dlg-title">删除菜品</div>
+    <div class="dlg-text" id="dlgText"></div>
+    <div class="dlg-actions">
+      <button class="dlg-btn" id="dlgCancel">取消</button>
+      <button class="dlg-btn danger" id="dlgOk">删除</button>
+    </div>
+  </div>
+
+  <!-- 修改餐厅名称 -->
+  <div class="dialog-mask" id="nameMask"></div>
+  <div class="dialog" id="nameDialog">
+    <div class="dlg-title">修改餐厅名称</div>
+    <input id="nameInput" maxlength="16" placeholder="输入餐厅名称">
+    <div class="dlg-actions">
+      <button class="dlg-btn" id="nameCancel">取消</button>
+      <button class="dlg-btn primary" id="nameOk">保存</button>
+    </div>
+  </div>
+
+  <!-- 受邀者设置昵称头像 -->
+  <div class="dialog-mask" id="guestMask"></div>
+  <div class="dialog" id="guestDialog">
+    <div class="dlg-title">设置我的信息</div>
+    <div class="guest-avatar-row" id="guestAvatarRow"></div>
+    <input id="guestNameInput" maxlength="12" placeholder="输入昵称">
+    <div class="dlg-actions">
+      <button class="dlg-btn" id="guestCancel">取消</button>
+      <button class="dlg-btn primary" id="guestOk">确定</button>
+    </div>
+  </div>
+
+  <!-- 输入邀请码 / 同步码 -->
+  <div class="dialog-mask" id="codeMask"></div>
+  <div class="dialog" id="codeDialog">
+    <div class="dlg-title">输入邀请码 / 同步码</div>
+    <div class="code-tabs">
+      <button class="code-tab active" data-code-tab="invite">🎫 邀请码</button>
+      <button class="code-tab" data-code-tab="receipt">📨 同步码</button>
+    </div>
+    <div class="code-tab-hint" id="codeTabHint">输入 6 位邀请码，进入好友的点单台</div>
+    <textarea id="codeInput" class="code-input-area" spellcheck="false"
+              placeholder="输入 6 位字符"></textarea>
+    <div class="dlg-actions">
+      <button class="dlg-btn" id="codeCancel">取消</button>
+      <button class="dlg-btn primary" id="codeOk">进入</button>
+    </div>
+  </div>
+
+  <input type="file" id="avatarFileInput" accept="image/*" hidden>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'diancan_v2';
+  var $  = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var esc = function(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  };
+  var fmt = function(n){ return (Math.round((Number(n)||0)*100)/100).toFixed(2); };
+  var uid = function(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3); };
+  var genCode = function(){
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var s = '';
+    for(var i=0;i<6;i++) s += chars.charAt(Math.floor(Math.random()*chars.length));
+    return s;
+  };
+  var isImage = function(v){
+    return typeof v === 'string' && (v.indexOf('data:image') === 0 || v.indexOf('http://') === 0 || v.indexOf('https://') === 0);
+  };
+  var avatarHtml = function(v){
+    if(!v) return '🙂';
+    if(isImage(v)) return '<img src="' + v + '" alt="">';
+    return esc(v);
+  };
+
+  var EMOJIS = ['🍽️','🍚','🍜','🍲','🥘','🍗','🥩','🐟','🍤','🥬','🍅','🥚','🥔','🍰','🥤','☕','🍺','🍦','🍉','🌶️'];
+  var AVATARS = ['😀','😎','🤓','🐱','🐶','🦊','🐼','🐸','🦄','🐯','🐨','🐷','🐵','🦁','🐰','🐻'];
+  var DEMO_NAMES = ['小明','小红','阿杰','王同学','李先生','吃货本货','隔壁老王','小美'];
+  var DEMO_AVATARS = ['😀','😎','🐱','🦊','🐼','🐸','🦄','🐯'];
+
+  /* ================= 状态 ================= */
+  var state = {
+    name: '我的餐厅',
+    menu: [],
+    cart: {},
+    orders: [],
+    invite: { code: '', nickname: '店长', avatar: '😀' },
+    hideAllPrices: false,
+    receipts: {}
+  };
+  var curCat = '全部';
+  var searchQuery = '';
+  var editingId = null;
+  var pendingImage = null;
+  var selectedEmoji = '🍽️';
+  var draftStars = 0;
+  var draftHidePrice = false;
+  var deleteTargetId = null;
+  var actionTargetId = null;
+
+  var urlParams = new URLSearchParams(location.search);
+  var guestInviteCode = (urlParams.get('invite') || '').toUpperCase();
+  var isGuest = !!guestInviteCode;
+  var guestInfo = { name: '', avatar: '🙂' };
+
+  var avatarUploadTarget = null;
+  var currentSyncCode = '';
+  var currentReceiptCode = '';
+  var codeTab = 'invite';
+
+  /* ================= 默认数据 ================= */
+  function defaultMenu(){
+    return [
+      {name:'宫保鸡丁', price:28, category:'热菜', desc:'鸡丁花生，微辣下饭', emoji:'🍗', stars:5},
+      {name:'麻婆豆腐', price:18, category:'热菜', desc:'麻辣鲜香，嫩滑入味', emoji:'🌶️', stars:4},
+      {name:'清炒时蔬', price:16, category:'素菜', desc:'当季青菜，清爽解腻', emoji:'🥬', stars:3},
+      {name:'番茄蛋汤', price:12, category:'汤品', desc:'酸甜开胃', emoji:'🍲', stars:4},
+      {name:'米饭',    price:2,  category:'主食', desc:'东北大米', emoji:'🍚', stars:0},
+      {name:'冰可乐',  price:6,  category:'饮品', desc:'冰镇更爽', emoji:'🥤', stars:3}
+    ].map(function(x){ x.id = uid(); x.image = null; x.hidePrice = !!x.hidePrice; return x; });
+  }
+
+  /* ================= 存取 ================= */
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var d = JSON.parse(raw);
+        if(d && typeof d === 'object'){
+          if(typeof d.name === 'string' && d.name) state.name = d.name;
+          if(Array.isArray(d.menu)) state.menu = d.menu;
+          if(d.cart && typeof d.cart === 'object') state.cart = d.cart;
+          if(Array.isArray(d.orders)) state.orders = d.orders;
+          if(d.invite && d.invite.code){
+            state.invite = {
+              code: d.invite.code,
+              nickname: d.invite.nickname || '店长',
+              avatar: d.invite.avatar || '😀'
+            };
+          }
+          state.hideAllPrices = !!d.hideAllPrices;
+          if(d.receipts && typeof d.receipts === 'object') state.receipts = d.receipts;
+        }
+      }
+    }catch(e){ console.warn('读取失败', e); }
+    if(!state.menu.length) state.menu = defaultMenu();
+    if(!state.invite.code){
+      state.invite = { code: genCode(), nickname: '店长', avatar: '😀' };
+    }
+    if(!state.receipts || typeof state.receipts !== 'object') state.receipts = {};
+    Object.keys(state.cart).forEach(function(id){
+      if(!findItem(id)) delete state.cart[id];
+    });
+    state.menu.forEach(function(m){
+      if(!m.id) m.id = uid();
+      if(m.image === undefined) m.image = null;
+      if(m.hidePrice === undefined) m.hidePrice = false;
+      if(m.stars === undefined) m.stars = 0;
+    });
+  }
+
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+    catch(e){ console.warn('保存失败', e); return false; }
+  }
+
+  function getStorageUsage(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      return raw ? raw.length * 2 : 0;
+    }catch(e){ return 0; }
+  }
+
+  function trySaveWithCleanup(){
+    if(save()) return true;
+    var backupOrders = state.orders.slice();
+    var steps = [50, 20, 5, 0];
+    for(var i=0;i<steps.length;i++){
+      var keep = steps[i];
+      if(state.orders.length > keep){
+        state.orders = backupOrders.slice(0, keep);
+        if(save()) return true;
+      }
+    }
+    state.orders = backupOrders;
+    return false;
+  }
+
+  /* 清理过期回执码：超过 7 天或数量超过 30 */
+  function cleanupReceipts(){
+    var now = Date.now();
+    var maxAge = 7 * 24 * 60 * 60 * 1000;
+    var keys = Object.keys(state.receipts || {});
+    keys.forEach(function(k){
+      if(now - (state.receipts[k].ts || 0) > maxAge){
+        delete state.receipts[k];
+      }
+    });
+    var ks = Object.keys(state.receipts || {});
+    if(ks.length > 30){
+      ks.sort(function(a,b){ return (state.receipts[a].ts||0) - (state.receipts[b].ts||0); });
+      while(ks.length > 30){
+        var k = ks.shift();
+        delete state.receipts[k];
+      }
+    }
+  }
+
+  /* ================= 工具 ================= */
+  function findItem(id){
+    for(var i=0;i<state.menu.length;i++){ if(state.menu[i].id === id) return state.menu[i]; }
+    return null;
+  }
+  function findOrder(id){
+    for(var i=0;i<state.orders.length;i++){ if(state.orders[i].id === id) return state.orders[i]; }
+    return null;
+  }
+  function cartCount(){
+    return Object.keys(state.cart).reduce(function(s,k){ return s + state.cart[k]; }, 0);
+  }
+  function cartTotal(){
+    return Object.keys(state.cart).reduce(function(s,id){
+      var m = findItem(id);
+      return s + (m ? Number(m.price) * state.cart[id] : 0);
+    }, 0);
+  }
+  function getMyOrders(){
+    return state.orders.filter(function(o){ return o.type !== 'guest'; });
+  }
+  function getReceivedOrders(){
+    return state.orders.filter(function(o){
+      return o.type === 'guest' && o.receivedBy === state.invite.code;
+    });
+  }
+  function getNewReceivedCount(){
+    return getReceivedOrders().filter(function(o){ return !o.handled; }).length;
+  }
+  function starsText(n){
+    n = Number(n) || 0;
+    if(n <= 0) return '';
+    var s = '';
+    for(var i=1;i<=5;i++) s += (i<=n ? '★' : '☆');
+    return s;
+  }
+  function priceHidden(m){
+    return !!state.hideAllPrices || !!m.hidePrice;
+  }
+
+  var toastTimer;
+  function toast(msg){
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2400);
+  }
+
+  /* ================= 订单同步码（纯文本，跨设备可靠） ================= */
+  /* 格式：DC2.{base64url}，只保留订单必要字段，尽量短 */
+  function encodeSyncCode(order){
+    var avatar = order.guestAvatar || '🙂';
+    if(isImage(avatar)) avatar = '🙂';   // 图片头像不进入同步码，避免过长
+    var compact = {
+      i: order.id,
+      t: order.time,
+      s: order.ts,
+      it: (order.items || []).map(function(x){
+        return {n: x.name, p: Number(x.price)||0, q: x.qty, h: x.hidePrice ? 1 : 0};
+      }),
+      to: Number(order.total) || 0,
+      ha: order.hideAllPrices ? 1 : 0,
+      g: order.guestName || '匿名好友',
+      a: avatar
+    };
+    try{
+      var json = JSON.stringify(compact);
+      var b64 = btoa(unescape(encodeURIComponent(json)))
+        .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+      return 'DC2.' + b64;
+    }catch(e){
+      return '';
+    }
+  }
+
+  function decodeSyncCode(str){
+    try{
+      str = String(str || '').trim();
+      if(str.indexOf('DC2.') !== 0) return null;
+      var b64 = str.slice(4).replace(/-/g,'+').replace(/_/g,'/');
+      while(b64.length % 4) b64 += '=';
+      var json = decodeURIComponent(escape(atob(b64)));
+      var c = JSON.parse(json);
+      if(!c || !c.i) return null;
+      return {
+        id: c.i,
+        time: c.t,
+        ts: c.s,
+        items: (c.it || []).map(function(x){
+          return {name: x.n, price: Number(x.p)||0, qty: x.q, hidePrice: !!x.h};
+        }),
+        total: Number(c.to) || 0,
+        hideAllPrices: !!c.ha,
+        guestName: c.g || '匿名好友',
+        guestAvatar: c.a || '🙂'
+      };
+    }catch(e){
+      return null;
+    }
+  }
+
+  function importFromSyncCode(code){
+    var data = decodeSyncCode(code);
+    if(!data){
+      toast('同步码无效，请确认整段复制完整');
+      return false;
+    }
+    for(var i=0;i<state.orders.length;i++){
+      if(state.orders[i].id === data.id){
+        toast('该订单已导入');
+        return true;
+      }
+    }
+    var order = {
+      id: data.id,
+      time: data.time || new Date().toLocaleString('zh-CN', {hour12:false}),
+      ts: data.ts || Date.now(),
+      items: data.items,
+      total: data.total,
+      hideAllPrices: data.hideAllPrices,
+      rating: 0,
+      comment: '',
+      type: 'guest',
+      receivedBy: state.invite.code,
+      guestName: data.guestName,
+      guestAvatar: data.guestAvatar,
+      handled: false
+    };
+    state.orders.unshift(order);
+    save();
+    return true;
+  }
+
+  /* 同设备六位回执码 */
+  function generateReceiptCode(){
+    cleanupReceipts();
+    var code = genCode();
+    var guard = 0;
+    while(state.receipts[code] && guard < 50){
+      code = genCode();
+      guard++;
+    }
+    return code;
+  }
+
+  function importByReceiptCode(code){
+    code = String(code || '').trim().toUpperCase();
+    if(!code || code.length !== 6){ toast('请输入 6 位回执码'); return false; }
+
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var d = JSON.parse(raw);
+        if(d.receipts && typeof d.receipts === 'object') state.receipts = d.receipts;
+        if(Array.isArray(d.orders)) state.orders = d.orders;
+      }
+    }catch(e){}
+
+    var rec = state.receipts ? state.receipts[code] : null;
+    if(!rec || !rec.order){
+      toast('本机找不到该回执码，请改用好友的同步码');
+      return false;
+    }
+    var order = rec.order;
+
+    for(var i=0;i<state.orders.length;i++){
+      if(state.orders[i].id === order.id){
+        toast('该订单已导入');
+        delete state.receipts[code];
+        save();
+        return true;
+      }
+    }
+
+    var imported = JSON.parse(JSON.stringify(order));
+    imported.receivedBy = state.invite.code;
+    imported.handled = false;
+    imported.rating = imported.rating || 0;
+    imported.comment = imported.comment || '';
+    imported.type = 'guest';
+
+    state.orders.unshift(imported);
+    delete state.receipts[code];
+    save();
+    return true;
+  }
+
+  /* ================= 渲染 ================= */
+  function renderCats(){
+    var cats = ['全部'];
+    state.menu.forEach(function(m){
+      var c = m.category || '其他';
+      if(cats.indexOf(c) === -1) cats.push(c);
+    });
+    if(cats.indexOf(curCat) === -1) curCat = '全部';
+
+    $('#cats').innerHTML = cats.map(function(c){
+      return '<button class="cat' + (c === curCat ? ' active' : '') + '" data-cat="' + esc(c) + '">' +
+             esc(c) + '</button>';
+    }).join('');
+
+    $('#catOptions').innerHTML = cats.filter(function(c){ return c !== '全部'; })
+      .map(function(c){ return '<option value="' + esc(c) + '">'; }).join('');
+  }
+
+  function renderMenu(){
+    var q = searchQuery.trim().toLowerCase();
+    var list = state.menu.filter(function(m){
+      if(q){
+        return (m.name || '').toLowerCase().indexOf(q) >= 0
+            || (m.desc || '').toLowerCase().indexOf(q) >= 0
+            || (m.category || '').toLowerCase().indexOf(q) >= 0;
+      }
+      return curCat === '全部' || (m.category || '其他') === curCat;
+    });
+
+    if(!list.length){
+      $('#menuList').innerHTML = q
+        ? '<div class="empty">没有找到「' + esc(searchQuery) + '」相关菜品<br>换个关键词试试吧 🔍</div>'
+        : '<div class="empty">这个分类还没有菜品<br>点击右上角「+ 菜谱」添加吧 🍳</div>';
+      return;
+    }
+
+    $('#menuList').innerHTML = list.map(function(m){
+      var qty = state.cart[m.id] || 0;
+      var thumb = m.image
+        ? '<img src="' + m.image + '" alt="">'
+        : '<span>' + (m.emoji || '🍽️') + '</span>';
+
+      var priceHtml = priceHidden(m) ? '' : '<span class="dish-price">¥' + fmt(m.price) + '</span>';
+      var starsHtml = m.stars > 0 ? '<span class="dish-stars">' + starsText(m.stars) + '</span>' : '';
+      var priceRow = (priceHtml || starsHtml)
+        ? '<div class="dish-price-row">' + priceHtml + starsHtml + '</div>'
+        : '';
+
+      var ctrl = qty > 0
+        ? '<button class="step" data-dec="' + m.id + '">−</button>' +
+          '<span class="qty">' + qty + '</span>' +
+          '<button class="step plus" data-inc="' + m.id + '">+</button>'
+        : '<button class="step plus" data-inc="' + m.id + '">+</button>';
+
+      return '<div class="dish" data-id="' + m.id + '">' +
+        '<div class="dish-thumb">' + thumb + '</div>' +
+        '<div class="dish-main">' +
+          '<div class="dish-name">' + esc(m.name) + '</div>' +
+          '<div class="dish-desc">' + esc(m.desc || '') + '</div>' +
+          priceRow +
+        '</div>' +
+        '<div class="dish-ctrl">' + ctrl + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderCartBar(){
+    var n = cartCount();
+    var badge = $('#badge');
+    badge.textContent = n;
+    badge.style.display = n ? 'flex' : 'none';
+  }
+
+  function renderCartSheet(){
+    var ids = Object.keys(state.cart);
+    if(!ids.length){
+      $('#cartBody').innerHTML = '<div class="empty">购物车还是空的哦</div>';
+      $('#cartFoot').style.display = 'none';
+      return;
+    }
+    $('#cartFoot').style.display = 'flex';
+    $('#cartBody').innerHTML = ids.map(function(id){
+      var m = findItem(id);
+      if(!m) return '';
+      var icon = m.image ? '<img src="' + m.image + '" alt="">' : (m.emoji || '🍽️');
+      var priceHtml = priceHidden(m) ? '' : '<div class="ci-price">¥' + fmt(m.price) + '</div>';
+      return '<div class="cart-item">' +
+        '<div class="ci-icon">' + icon + '</div>' +
+        '<div class="ci-main">' + esc(m.name) + priceHtml + '</div>' +
+        '<div class="ci-ctrl">' +
+          '<button class="step" data-dec="' + id + '">−</button>' +
+          '<span class="qty">' + state.cart[id] + '</span>' +
+          '<button class="step plus" data-inc="' + id + '">+</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    var sumEl = $('#cartSum');
+    if(state.hideAllPrices){
+      sumEl.textContent = '★';
+      sumEl.classList.add('star-total');
+    }else{
+      sumEl.textContent = '¥' + fmt(cartTotal());
+      sumEl.classList.remove('star-total');
+    }
+  }
+
+  function renderAll(){
+    renderCats();
+    renderMenu();
+    renderCartBar();
+    updateReceivedCount();
+    renderGuestBanner();
+  }
+
+  /* ================= 受邀横幅 ================= */
+  function renderGuestBanner(){
+    var banner = $('#guestBanner');
+    if(!isGuest){ banner.style.display = 'none'; return; }
+    banner.style.display = 'flex';
+    $('#gbAvatar').innerHTML = avatarHtml(guestInfo.avatar);
+    if(guestInfo.name){
+      $('#gbTitle').textContent = '受邀点单中 · ' + guestInfo.name;
+      $('#gbSub').textContent = '下单后会生成同步码，发给邀请人即可';
+    }else{
+      $('#gbTitle').textContent = '受邀点单中';
+      $('#gbSub').textContent = '点击右侧按钮设置你的昵称和头像';
+    }
+  }
+
+  /* ================= 我的订单收据 ================= */
+  function renderOrders(){
+    var body = $('#ordersBody');
+    var list = getMyOrders();
+    if(!list.length){
+      body.innerHTML = '<div class="empty">还没有订单记录<br>下单后会在这里生成小票 🧾</div>';
+      return;
+    }
+    body.innerHTML = list.map(function(o){
+      var orderHideAll = !!o.hideAllPrices;
+      var rows = o.items.map(function(i){
+        var amt = (orderHideAll || i.hidePrice) ? '' : '¥' + fmt(i.price * i.qty);
+        return '<div class="rc-row">' +
+          '<span class="rc-name">' + esc(i.name) + '</span>' +
+          '<span class="rc-qty">×' + i.qty + '</span>' +
+          '<span class="rc-amt">' + amt + '</span>' +
+        '</div>';
+      }).join('');
+
+      var totalText = orderHideAll ? '★' : '¥' + fmt(o.total);
+
+      var stars = '';
+      for(var s = 1; s <= 5; s++){
+        stars += '<button class="star' + (o.rating >= s ? ' on' : '') +
+                 '" data-star="' + s + '" data-oid="' + o.id + '">★</button>';
+      }
+
+      return '<div class="receipt" data-oid="' + o.id + '">' +
+        '<div class="rc-shop">' + esc(state.name) + '</div>' +
+        '<div class="rc-tag">· 消 费 小 票 ·</div>' +
+        '<div class="rc-time">' + esc(o.time) + '</div>' +
+        '<div class="rc-dash"></div>' +
+        '<div class="rc-row rc-head"><span class="rc-name">品名</span>' +
+          '<span class="rc-qty">数量</span><span class="rc-amt">金额</span></div>' +
+        rows +
+        '<div class="rc-dash"></div>' +
+        '<div class="rc-total' + (orderHideAll ? ' star-total' : '') + '">' +
+          '<span>合计</span><span>' + totalText + '</span></div>' +
+        '<div class="rc-dash"></div>' +
+        '<div class="rc-review">' +
+          '<div class="rc-review-title">吃 后 评 价</div>' +
+          '<div class="stars" data-oid="' + o.id + '">' + stars + '</div>' +
+          '<textarea class="rc-comment" data-oid="' + o.id + '" maxlength="200" ' +
+            'placeholder="写下你的用餐感受…">' + esc(o.comment || '') + '</textarea>' +
+          '<button class="rc-save" data-oid="' + o.id + '">保存评价</button>' +
+        '</div>' +
+        '<div class="rc-thanks">谢谢惠顾，欢迎再次光临</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ================= 收到的订单 ================= */
+  function updateReceivedCount(){
+    var n = getNewReceivedCount();
+    var el = $('#receivedCount');
+    if(el) el.textContent = n;
+    var dot = $('#inviteDot');
+    if(dot) dot.style.display = n ? 'block' : 'none';
+  }
+
+  function renderReceived(){
+    var body = $('#receivedBody');
+    var list = getReceivedOrders();
+    if(!list.length){
+      body.innerHTML = '<div class="empty">还没有收到好友的订单<br>让好友把同步码发给你，点 🎫 粘贴即可 🎉</div>';
+      return;
+    }
+    body.innerHTML = list.map(function(o){
+      var itemsText = o.items.map(function(i){ return esc(i.name) + ' ×' + i.qty; }).join('、');
+      var totalText = o.hideAllPrices ? '★' : '¥' + fmt(o.total);
+      return '<div class="recv-card' + (o.handled ? ' handled' : '') + '">' +
+        '<div class="recv-head">' +
+          '<div class="recv-avatar">' + avatarHtml(o.guestAvatar || '🙂') + '</div>' +
+          '<div class="recv-info">' +
+            '<div class="recv-name">' + esc(o.guestName || '匿名好友') + '</div>' +
+            '<div class="recv-time">' + esc(o.time) + '</div>' +
+          '</div>' +
+          '<div class="recv-total">' + totalText + '</div>' +
+        '</div>' +
+        '<div class="recv-items">' + itemsText + '</div>' +
+        '<div class="recv-foot">' +
+          '<span class="recv-badge' + (o.handled ? ' done' : '') + '">' +
+            (o.handled ? '已处理' : '新订单') + '</span>' +
+          (o.handled ? '' : '<button class="recv-handle" data-handle="' + o.id + '">标记已处理</button>') +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ================= 弹层控制 ================= */
+  function openSheet(id){
+    $$('.sheet').forEach(function(s){ s.classList.toggle('active', s.id === id); });
+    $('#mask').classList.add('active');
+  }
+  function closeSheet(){
+    $$('.sheet').forEach(function(s){ s.classList.remove('active'); });
+    $('#mask').classList.remove('active');
+  }
+
+  /* ================= 餐厅名修改（长按） ================= */
+  function openNameDialog(){
+    clearTimeout(nameTimer);
+    $('#nameInput').value = state.name;
+    $('#nameMask').classList.add('active');
+    $('#nameDialog').classList.add('active');
+    setTimeout(function(){
+      var inp = $('#nameInput');
+      if(inp){ inp.focus(); inp.select(); }
+    }, 80);
+  }
+  function closeNameDialog(){
+    $('#nameMask').classList.remove('active');
+    $('#nameDialog').classList.remove('active');
+  }
+  function saveName(){
+    var v = $('#nameInput').value.trim();
+    if(!v){ toast('餐厅名称不能为空'); return; }
+    state.name = v.slice(0, 16);
+    save();
+    $('#brandName').textContent = state.name;
+    closeNameDialog();
+    toast('餐厅名称已更新 ✔');
+  }
+
+  var nameTimer = null, nameStartX = 0, nameStartY = 0;
+  function bindNameLongPress(){
+    var el = $('#brandName');
+    el.addEventListener('pointerdown', function(e){
+      nameStartX = e.clientX; nameStartY = e.clientY;
+      clearTimeout(nameTimer);
+      nameTimer = setTimeout(openNameDialog, 500);
+    });
+    el.addEventListener('pointermove', function(e){
+      if(Math.abs(e.clientX - nameStartX) > 10 || Math.abs(e.clientY - nameStartY) > 10){
+        clearTimeout(nameTimer);
+      }
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+      el.addEventListener(ev, function(){ clearTimeout(nameTimer); });
+    });
+    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  }
+
+  /* ================= 长按菜品操作菜单 ================= */
+  var pressTimer = null, pressEl = null, pressX = 0, pressY = 0;
+
+  function cancelPress(){
+    clearTimeout(pressTimer);
+    if(pressEl){ pressEl.classList.remove('pressing'); pressEl = null; }
+  }
+
+  function bindLongPress(){
+    var list = $('#menuList');
+
+    list.addEventListener('pointerdown', function(e){
+      var card = e.target.closest ? e.target.closest('.dish') : null;
+      if(!card) return;
+      if(e.target.closest('.dish-ctrl')) return;
+      pressEl = card;
+      pressX = e.clientX; pressY = e.clientY;
+      card.classList.add('pressing');
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(function(){
+        card.classList.remove('pressing');
+        var id = card.dataset.id;
+        pressEl = null;
+        if(findItem(id)) showActionDialog(id);
+      }, 600);
+    });
+
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+      list.addEventListener(ev, cancelPress);
+    });
+
+    list.addEventListener('pointermove', function(e){
+      if(!pressEl) return;
+      if(Math.abs(e.clientX - pressX) > 10 || Math.abs(e.clientY - pressY) > 10) cancelPress();
+    });
+  }
+
+  function showActionDialog(id){
+    var m = findItem(id);
+    if(!m) return;
+    actionTargetId = id;
+    $('#actionTitle').textContent = '「' + m.name + '」';
+    $('#actionMask').classList.add('active');
+    $('#actionDialog').classList.add('active');
+  }
+  function hideActionDialog(){
+    actionTargetId = null;
+    $('#actionMask').classList.remove('active');
+    $('#actionDialog').classList.remove('active');
+  }
+
+  function showDeleteDialog(id){
+    var m = findItem(id);
+    if(!m) return;
+    deleteTargetId = id;
+    $('#dlgText').textContent = '确定要删除「' + m.name + '」吗？删除后不可恢复。';
+    $('#dlgMask').classList.add('active');
+    $('#dlgDelete').classList.add('active');
+  }
+  function hideDeleteDialog(){
+    deleteTargetId = null;
+    $('#dlgMask').classList.remove('active');
+    $('#dlgDelete').classList.remove('active');
+  }
+  function deleteItemById(id){
+    state.menu = state.menu.filter(function(m){ return m.id !== id; });
+    delete state.cart[id];
+    save();
+    renderAll();
+    renderCartSheet();
+    toast('已删除');
+  }
+
+  /* ================= 菜品表单 ================= */
+  function renderEmojiRow(){
+    $('#emojiRow').innerHTML = EMOJIS.map(function(e){
+      return '<button type="button" class="' + (e === selectedEmoji ? 'sel' : '') +
+             '" data-emoji="' + e + '">' + e + '</button>';
+    }).join('');
+  }
+
+  function renderUploadPreview(){
+    var box = $('#upPreview');
+    if(pendingImage){
+      box.innerHTML = '<img src="' + pendingImage + '" alt="">';
+    }else{
+      box.innerHTML = '<span>' + (selectedEmoji || '🍽️') + '</span>';
+    }
+  }
+
+  function renderStarPicker(){
+    var html = '';
+    for(var i = 1; i <= 5; i++){
+      html += '<button type="button" class="' + (draftStars >= i ? 'on' : '') +
+              '" data-star-pick="' + i + '">★</button>';
+    }
+    if(draftStars > 0){
+      html += '<button type="button" class="clear-stars" data-star-pick="0">清除</button>';
+    }
+    $('#starPicker').innerHTML = html;
+  }
+
+  function renderHidePriceSwitch(){
+    var sw = $('#hidePriceSwitch');
+    if(state.hideAllPrices || draftHidePrice) sw.classList.add('on');
+    else sw.classList.remove('on');
+  }
+
+  function renderHideAllPriceSwitch(){
+    var sw = $('#hideAllPriceSwitch');
+    if(state.hideAllPrices) sw.classList.add('on'); else sw.classList.remove('on');
+  }
+
+  function renderStorageHint(){
+    var el = $('#storageHint');
+    if(!el) return;
+    var usage = getStorageUsage();
+    var mb = usage / 1024 / 1024;
+    var pct = Math.min(100, usage / (5 * 1024 * 1024) * 100);
+    el.textContent = '本地存储已使用 ' + mb.toFixed(2) + ' MB（约 ' + pct.toFixed(0) + '%）';
+    el.classList.toggle('warn', pct > 70);
+  }
+
+  function openItemSheet(item){
+    editingId = item ? item.id : null;
+    $('#itemSheetTitle').textContent = item ? '编辑菜谱' : '添加菜谱';
+    $('#fName').value  = item ? item.name : '';
+    $('#fPrice').value = item ? item.price : '';
+    $('#fCat').value   = item ? (item.category || '') : '';
+    $('#fDesc').value  = item ? (item.desc || '') : '';
+    selectedEmoji = item ? (item.emoji || '🍽️') : '🍽️';
+    pendingImage = item ? (item.image || null) : null;
+    draftStars = item ? (Number(item.stars) || 0) : 0;
+    draftHidePrice = item ? !!item.hidePrice : false;
+    renderEmojiRow();
+    renderUploadPreview();
+    renderStarPicker();
+    renderHidePriceSwitch();
+    renderHideAllPriceSwitch();
+    renderStorageHint();
+    openSheet('itemSheet');
+    setTimeout(function(){ if(!item) $('#fName').focus(); }, 320);
+  }
+
+  function saveItem(){
+    var name  = $('#fName').value.trim();
+    var price = parseFloat($('#fPrice').value);
+    if(!name){ toast('请填写菜名'); return; }
+    if(isNaN(price) || price < 0){ toast('请填写正确的价格'); return; }
+
+    var data = {
+      name: name,
+      price: Math.round(price * 100) / 100,
+      category: $('#fCat').value.trim() || '其他',
+      desc: $('#fDesc').value.trim(),
+      emoji: selectedEmoji,
+      image: pendingImage,
+      stars: draftStars,
+      hidePrice: state.hideAllPrices ? true : draftHidePrice
+    };
+
+    var isEdit = !!editingId;
+    var backup = null;
+
+    if(isEdit){
+      var it = findItem(editingId);
+      if(it){
+        backup = {};
+        for(var k in it) backup[k] = it[k];
+        for(var k2 in data) it[k2] = data[k2];
+      }
+    }else{
+      data.id = uid();
+      state.menu.push(data);
+    }
+
+    var saved = trySaveWithCleanup();
+    if(!saved){
+      if(isEdit && backup){
+        var it2 = findItem(editingId);
+        if(it2){ for(var k3 in backup) it2[k3] = backup[k3]; }
+      }else{
+        state.menu.pop();
+      }
+      var usage = getStorageUsage();
+      if(usage > 4.5 * 1024 * 1024){
+        toast('存储空间已满，请删除部分历史订单后重试');
+      }else if(pendingImage && pendingImage.length > 60000){
+        toast('图片过大，请选择更小的图片');
+      }else{
+        toast('保存失败，请稍后重试');
+      }
+      renderStorageHint();
+      return;
+    }
+
+    editingId = null;
+    pendingImage = null;
+    renderAll();
+    renderCartSheet();
+    closeSheet();
+    toast(isEdit ? '已保存 ✔' : '已添加到菜谱 ✔');
+  }
+
+  function toggleHideAllPrices(){
+    var next = !state.hideAllPrices;
+    state.hideAllPrices = next;
+    state.menu.forEach(function(m){ m.hidePrice = next; });
+    draftHidePrice = next;
+    save();
+    renderHideAllPriceSwitch();
+    renderHidePriceSwitch();
+    renderAll();
+    renderCartSheet();
+    toast(next ? '已隐藏所有菜品价格' : '已恢复显示所有菜品价格');
+  }
+
+  /* ================= 图片压缩 ================= */
+  function compressImage(file, maxSide, quality, cb){
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var img = new Image();
+      img.onload = function(){
+        var w = img.width, h = img.height;
+        var scale = Math.min(1, maxSide / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale));
+        var ch = Math.max(1, Math.round(h * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = cw; canvas.height = ch;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, 0, 0, cw, ch);
+        cb(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = function(){ cb(null); };
+      img.src = e.target.result;
+    };
+    reader.onerror = function(){ cb(null); };
+    reader.readAsDataURL(file);
+  }
+
+  function compressImageWithLimit(file, maxSide, quality, maxKB, cb){
+    compressImage(file, maxSide, quality, function(d1){
+      if(!d1){ cb(null); return; }
+      if(d1.length * 0.75 / 1024 <= maxKB){ cb(d1); return; }
+      compressImage(file, Math.round(maxSide * 0.8), Math.max(0.5, quality - 0.1), function(d2){
+        if(!d2){ cb(d1); return; }
+        if(d2.length * 0.75 / 1024 <= maxKB){ cb(d2); return; }
+        compressImage(file, Math.round(maxSide * 0.62), 0.5, function(d3){
+          cb(d3 || d2 || d1);
+        });
+      });
+    });
+  }
+
+  /* ================= 购物车操作 ================= */
+  function addToCart(id, delta){
+    var cur = state.cart[id] || 0;
+    var next = Math.max(0, cur + delta);
+    if(next === 0) delete state.cart[id]; else state.cart[id] = next;
+    save();
+    renderMenu();
+    renderCartBar();
+    renderCartSheet();
+  }
+
+  function openCart(){
+    if(cartCount() === 0){ toast('还没有选择菜品哦'); return; }
+    renderCartSheet();
+    openSheet('cartSheet');
+  }
+
+  /* ================= 下单 ================= */
+  function checkout(){
+    if(cartCount() === 0){ toast('还没有选择菜品哦'); return; }
+
+    var items = Object.keys(state.cart).map(function(id){
+      var m = findItem(id);
+      return {
+        name: m ? m.name : '未知',
+        price: m ? Number(m.price) : 0,
+        qty: state.cart[id],
+        hidePrice: m ? !!m.hidePrice : false
+      };
+    });
+
+    var order = {
+      id: uid(),
+      time: new Date().toLocaleString('zh-CN', { hour12: false }),
+      ts: Date.now(),
+      items: items,
+      total: cartTotal(),
+      hideAllPrices: state.hideAllPrices,
+      rating: 0,
+      comment: '',
+      type: isGuest ? 'guest' : 'self'
+    };
+
+    if(isGuest){
+      order.receivedBy = guestInviteCode;
+      order.guestName = guestInfo.name || '匿名好友';
+      order.guestAvatar = guestInfo.avatar || '🙂';
+      order.handled = false;
+    }
+
+    state.orders.unshift(order);
+    state.cart = {};
+
+    if(isGuest){
+      // 同设备回执码（本地池）
+      var code = generateReceiptCode();
+      state.receipts[code] = {
+        order: JSON.parse(JSON.stringify(order)),
+        ts: Date.now()
+      };
+      cleanupReceipts();
+      save();
+
+      // 跨设备同步码（纯文本，可复制粘贴）
+      currentSyncCode = encodeSyncCode(order);
+      currentReceiptCode = code;
+
+      $('#syncCodeBox').value = currentSyncCode;
+      $('#receiptCodeBox').textContent = code;
+
+      renderAll();
+      renderCartSheet();
+      closeSheet();
+      openSheet('receiptSheet');
+      toast('订单已提交 ✔');
+    }else{
+      save();
+      renderAll();
+      renderCartSheet();
+      renderOrders();
+      openSheet('ordersSheet');
+      setTimeout(function(){ $('#ordersBody').scrollTop = 0; }, 60);
+      toast('下单成功 🎉');
+    }
+  }
+
+  /* ================= 邀请功能 ================= */
+  function getShareUrl(){
+    var base = location.origin + location.pathname;
+    return base + '?invite=' + state.invite.code;
+  }
+
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand('copy'); toast('已复制 ✔'); }
+    catch(e){ toast('复制失败，请长按选择复制'); }
+    document.body.removeChild(ta);
+  }
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast('已复制 ✔'); },
+        function(){ fallbackCopy(text); });
+    }else{
+      fallbackCopy(text);
+    }
+  }
+
+  function renderAvatarRow(){
+    var cur = state.invite.avatar;
+    var isImg = isImage(cur);
+    var html = AVATARS.map(function(a){
+      return '<button type="button" class="' + (a === cur ? 'sel' : '') +
+             '" data-avatar="' + a + '">' + a + '</button>';
+    }).join('');
+    html += '<button type="button" class="avatar-upload' + (isImg ? ' sel' : '') +
+            '" data-avatar-upload="invite">' +
+            (isImg ? '<img src="' + cur + '" alt="">' : '📷') +
+            '</button>';
+    $('#avatarRow').innerHTML = html;
+    $('#avatarPreview').innerHTML = avatarHtml(cur);
+  }
+
+  function openInviteSheet(){
+    $('#inviteNickname').value = state.invite.nickname;
+    $('#inviteCodeBox').textContent = state.invite.code;
+    $('#helpCode').textContent = state.invite.code;
+    renderAvatarRow();
+    updateReceivedCount();
+    openSheet('inviteSheet');
+  }
+
+  function demoOrder(){
+    var pool = state.menu.length ? state.menu : defaultMenu();
+    var n = 1 + Math.floor(Math.random()*3);
+    var shuffled = pool.slice().sort(function(){ return Math.random()-0.5; }).slice(0, n);
+    var items = shuffled.map(function(m){
+      return {
+        name: m.name,
+        price: Number(m.price),
+        qty: 1 + Math.floor(Math.random()*2),
+        hidePrice: !!m.hidePrice
+      };
+    });
+    var total = items.reduce(function(s,i){ return s + i.price*i.qty; }, 0);
+    var order = {
+      id: uid(),
+      time: new Date().toLocaleString('zh-CN', { hour12: false }),
+      ts: Date.now(),
+      items: items,
+      total: Math.round(total*100)/100,
+      hideAllPrices: state.hideAllPrices,
+      rating: 0,
+      comment: '',
+      type: 'guest',
+      receivedBy: state.invite.code,
+      guestName: DEMO_NAMES[Math.floor(Math.random()*DEMO_NAMES.length)],
+      guestAvatar: DEMO_AVATARS[Math.floor(Math.random()*DEMO_AVATARS.length)],
+      handled: false
+    };
+    state.orders.unshift(order);
+    save();
+    updateReceivedCount();
+    renderReceived();
+    toast('模拟好友下单成功 🎉');
+  }
+
+  function openReceived(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var d = JSON.parse(raw);
+        if(Array.isArray(d.orders)) state.orders = d.orders;
+        if(d.invite && d.invite.code) state.invite = d.invite;
+      }
+    }catch(e){}
+    renderReceived();
+    updateReceivedCount();
+    openSheet('receivedSheet');
+  }
+
+  /* ================= 输入邀请码 / 同步码 ================= */
+  function updateCodeDialogUI(){
+    $$('[data-code-tab]').forEach(function(b){
+      b.classList.toggle('active', b.dataset.codeTab === codeTab);
+    });
+    if(codeTab === 'invite'){
+      $('#codeTabHint').textContent = '输入 6 位邀请码，进入好友的点单台';
+      $('#codeInput').placeholder = '输入 6 位邀请码，例如 ABC123';
+      $('#codeInput').style.letterSpacing = '2px';
+      $('#codeInput').style.fontFamily = 'monospace';
+      $('#codeInput').style.textAlign = 'center';
+      $('#codeInput').style.fontSize = '18px';
+      $('#codeOk').textContent = '进入';
+    }else{
+      $('#codeTabHint').textContent = '粘贴好友发来的同步码（DC2. 开头），或输入 6 位同设备回执码';
+      $('#codeInput').placeholder = '在这里粘贴同步码，或输入 6 位回执码';
+      $('#codeInput').style.letterSpacing = 'normal';
+      $('#codeInput').style.fontFamily = 'monospace';
+      $('#codeInput').style.textAlign = 'left';
+      $('#codeInput').style.fontSize = '13px';
+      $('#codeOk').textContent = '导入';
+    }
+  }
+  function openCodeDialog(){
+    codeTab = 'invite';
+    updateCodeDialogUI();
+    $('#codeInput').value = '';
+    $('#codeMask').classList.add('active');
+    $('#codeDialog').classList.add('active');
+    setTimeout(function(){ $('#codeInput').focus(); }, 80);
+  }
+  function closeCodeDialog(){
+    $('#codeMask').classList.remove('active');
+    $('#codeDialog').classList.remove('active');
+  }
+  function submitCode(){
+    var raw = ($('#codeInput').value || '').trim();
+    if(!raw){ toast('请输入内容'); return; }
+
+    if(codeTab === 'invite'){
+      var v = raw.toUpperCase();
+      if(v.length !== 6){ toast('请输入 6 位邀请码'); return; }
+      var url = new URL(location.href);
+      url.searchParams.set('invite', v);
+      location.href = url.toString();
+      return;
+    }
+
+    // 回执码 / 同步码
+    if(raw.indexOf('DC2.') === 0){
+      if(importFromSyncCode(raw)){
+        closeCodeDialog();
+        renderReceived();
+        updateReceivedCount();
+        setTimeout(function(){ openSheet('receivedSheet'); }, 180);
+      }
+      return;
+    }
+
+    var v2 = raw.toUpperCase();
+    if(v2.length !== 6){
+      toast('请输入 6 位回执码，或粘贴完整同步码');
+      return;
+    }
+    if(importByReceiptCode(v2)){
+      closeCodeDialog();
+      renderReceived();
+      updateReceivedCount();
+      setTimeout(function(){ openSheet('receivedSheet'); }, 180);
+    }
+  }
+
+  /* ================= 受邀者设置昵称头像 ================= */
+  var guestDraftAvatar = '🙂';
+  function renderGuestAvatarRow(){
+    var cur = guestDraftAvatar;
+    var isImg = isImage(cur);
+    var html = AVATARS.map(function(a){
+      return '<button type="button" class="' + (a === cur ? 'sel' : '') +
+             '" data-gavatar="' + a + '">' + a + '</button>';
+    }).join('');
+    html += '<button type="button" class="avatar-upload' + (isImg ? ' sel' : '') +
+            '" data-avatar-upload="guest">' +
+            (isImg ? '<img src="' + cur + '" alt="">' : '📷') +
+            '</button>';
+    $('#guestAvatarRow').innerHTML = html;
+  }
+  function openGuestDialog(){
+    guestDraftAvatar = guestInfo.avatar || '🙂';
+    renderGuestAvatarRow();
+    $('#guestNameInput').value = guestInfo.name || '';
+    $('#guestMask').classList.add('active');
+    $('#guestDialog').classList.add('active');
+    setTimeout(function(){ $('#guestNameInput').focus(); }, 80);
+  }
+  function closeGuestDialog(){
+    $('#guestMask').classList.remove('active');
+    $('#guestDialog').classList.remove('active');
+  }
+  function saveGuestInfo(){
+    guestInfo.name = $('#guestNameInput').value.trim().slice(0, 12) || '匿名好友';
+    guestInfo.avatar = guestDraftAvatar;
+    renderGuestBanner();
+    closeGuestDialog();
+    toast('已设置 ✔');
+  }
+
+  /* ================= 事件委托 ================= */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+
+    /* 头像上传按钮 */
+    var upEl = t.closest('[data-avatar-upload]');
+    if(upEl){
+      avatarUploadTarget = upEl.dataset.avatarUpload;
+      $('#avatarFileInput').click();
+      return;
+    }
+
+    /* 输入邀请码 / 同步码 */
+    if(t.closest('#btnEnterCode')){ openCodeDialog(); return; }
+    if(t.closest('#codeCancel') || t.id === 'codeMask'){ closeCodeDialog(); return; }
+    if(t.closest('#codeOk')){ submitCode(); return; }
+    var tabEl = t.closest('[data-code-tab]');
+    if(tabEl){
+      codeTab = tabEl.dataset.codeTab;
+      updateCodeDialogUI();
+      $('#codeInput').focus();
+      return;
+    }
+
+    /* 回执面板 */
+    if(t.closest('#btnCopySync')){ copyText(currentSyncCode); return; }
+    if(t.closest('#btnShareSync')){
+      var shareText = '我在「' + state.name + '」点了单，订单同步码如下，复制整段发给你：\n' + currentSyncCode;
+      if(navigator.share){
+        navigator.share({
+          title: '好友的点单同步码',
+          text: shareText
+        }).catch(function(){ copyText(shareText); });
+      }else{
+        copyText(shareText);
+      }
+      return;
+    }
+
+    /* 受邀横幅 */
+    if(t.closest('#gbEdit')){ openGuestDialog(); return; }
+    if(t.closest('#gbClose')){
+      if(confirm('退出受邀点单模式？')){
+        var url = new URL(location.href);
+        url.searchParams.delete('invite');
+        location.href = url.toString();
+      }
+      return;
+    }
+
+    /* 受邀者设置对话框 */
+    if(t.closest('#guestCancel') || t.id === 'guestMask'){ closeGuestDialog(); return; }
+    if(t.closest('#guestOk')){ saveGuestInfo(); return; }
+    var gavEl = t.closest('[data-gavatar]');
+    if(gavEl){ guestDraftAvatar = gavEl.dataset.gavatar; renderGuestAvatarRow(); return; }
+
+    /* 邀请面板 */
+    if(t.closest('#btnInvite')){ openInviteSheet(); return; }
+    if(t.closest('#btnCopyCode')){ copyText(state.invite.code); return; }
+    if(t.closest('#btnShareLink')){ copyText(getShareUrl()); return; }
+    if(t.closest('#btnShareSys')){
+      if(navigator.share){
+        navigator.share({
+          title: state.name + ' 邀请你点单',
+          text: '快来我的餐厅点单吧，点顶部 🎫 输入邀请码 ' + state.invite.code + ' 即可',
+          url: getShareUrl()
+        }).catch(function(){});
+      }else{
+        copyText(getShareUrl());
+      }
+      return;
+    }
+    if(t.closest('#btnReceived')){ openReceived(); return; }
+    if(t.closest('#btnDemoOrder')){ demoOrder(); return; }
+    var avEl = t.closest('[data-avatar]');
+    if(avEl){
+      state.invite.avatar = avEl.dataset.avatar;
+      renderAvatarRow();
+      save();
+      return;
+    }
+    var handleEl = t.closest('[data-handle]');
+    if(handleEl){
+      var hid = handleEl.dataset.handle;
+      var ho = findOrder(hid);
+      if(ho){ ho.handled = true; save(); renderReceived(); updateReceivedCount(); toast('已标记处理'); }
+      return;
+    }
+
+    /* 长按菜品操作菜单 */
+    if(t.closest('#actionCancel') || t.id === 'actionMask'){ hideActionDialog(); return; }
+    if(t.closest('#actionEdit')){
+      var editId = actionTargetId;
+      hideActionDialog();
+      var editItem = findItem(editId);
+      if(editItem) openItemSheet(editItem);
+      return;
+    }
+    if(t.closest('#actionDelete')){
+      var delId = actionTargetId;
+      hideActionDialog();
+      if(delId) showDeleteDialog(delId);
+      return;
+    }
+
+    /* 改名弹窗 */
+    if(t.closest('#nameCancel') || t.id === 'nameMask'){ closeNameDialog(); return; }
+    if(t.closest('#nameOk')){ saveName(); return; }
+
+    /* 删除弹窗 */
+    if(t.closest('#dlgCancel') || t.id === 'dlgMask'){ hideDeleteDialog(); return; }
+    if(t.closest('#dlgOk')){
+      if(deleteTargetId) deleteItemById(deleteTargetId);
+      hideDeleteDialog();
+      return;
+    }
+
+    /* 评分星星 */
+    var starEl = t.closest('[data-star]');
+    if(starEl){
+      var oid = starEl.dataset.oid;
+      var score = Number(starEl.dataset.star);
+      var o = findOrder(oid);
+      if(o){
+        o.rating = score;
+        save();
+        var wrap = starEl.parentNode;
+        Array.prototype.forEach.call(wrap.querySelectorAll('.star'), function(b){
+          b.classList.toggle('on', Number(b.dataset.star) <= score);
+        });
+      }
+      return;
+    }
+
+    /* 保存评价 */
+    var saveEl = t.closest('.rc-save');
+    if(saveEl){
+      var oid2 = saveEl.dataset.oid;
+      var o2 = findOrder(oid2);
+      var ta = document.querySelector('.rc-comment[data-oid="' + oid2 + '"]');
+      if(o2 && ta){
+        o2.comment = ta.value.trim();
+        save();
+        toast('评价已保存 ✔');
+      }
+      return;
+    }
+
+    /* 分类 */
+    var catEl = t.closest('[data-cat]');
+    if(catEl){
+      curCat = catEl.dataset.cat;
+      renderCats();
+      renderMenu();
+      return;
+    }
+
+    /* 加减 */
+    var incEl = t.closest('[data-inc]');
+    if(incEl){ addToCart(incEl.dataset.inc, 1); return; }
+
+    var decEl = t.closest('[data-dec]');
+    if(decEl){ addToCart(decEl.dataset.dec, -1); return; }
+
+    /* 菜品图标 */
+    var emojiEl = t.closest('[data-emoji]');
+    if(emojiEl){
+      selectedEmoji = emojiEl.dataset.emoji;
+      renderEmojiRow();
+      if(!pendingImage) renderUploadPreview();
+      return;
+    }
+
+    /* 推荐指数选择 */
+    var starPickEl = t.closest('[data-star-pick]');
+    if(starPickEl){
+      var v = Number(starPickEl.dataset.starPick);
+      draftStars = (draftStars === v) ? 0 : v;
+      renderStarPicker();
+      return;
+    }
+
+    /* 隐藏本菜品价格开关 */
+    if(t.closest('#hidePriceRow')){
+      if(state.hideAllPrices){
+        toast('请先关闭「一键隐藏所有菜品价格」');
+        return;
+      }
+      draftHidePrice = !draftHidePrice;
+      renderHidePriceSwitch();
+      return;
+    }
+
+    /* 一键隐藏所有菜品价格开关 */
+    if(t.closest('#hideAllPriceRow')){
+      toggleHideAllPrices();
+      return;
+    }
+
+    /* 关闭弹层 */
+    if(t.closest('[data-close]') || t.id === 'mask'){ closeSheet(); return; }
+
+    /* 顶部与侧边按钮 */
+    if(t.closest('#btnAdd')){ openItemSheet(null); return; }
+    if(t.closest('#btnOrders')){
+      renderOrders();
+      openSheet('ordersSheet');
+      $('#ordersBody').scrollTop = 0;
+      return;
+    }
+    if(t.closest('#sideCart')){ openCart(); return; }
+
+    /* 表单 */
+    if(t.closest('#btnSaveItem')){ saveItem(); return; }
+    if(t.closest('#btnUpload')){ $('#fileInput').click(); return; }
+    if(t.closest('#btnRemoveImg')){
+      pendingImage = null;
+      renderUploadPreview();
+      toast('已移除图片');
+      return;
+    }
+
+    /* 购物车面板 */
+    if(t.closest('#btnConfirm')){ checkout(); return; }
+    if(t.closest('#btnClearCart')){
+      state.cart = {};
+      save();
+      renderAll();
+      renderCartSheet();
+      closeSheet();
+      return;
+    }
+  });
+
+  /* 同步码框点击全选 */
+  $('#syncCodeBox').addEventListener('click', function(){
+    this.select();
+  });
+
+  /* 菜品图片选择 */
+  $('#fileInput').addEventListener('change', function(){
+    var file = this.files && this.files[0];
+    this.value = '';
+    if(!file) return;
+    if(!/^image\//.test(file.type)){ toast('请选择图片文件'); return; }
+    compressImageWithLimit(file, 280, 0.68, 30, function(dataUrl){
+      if(!dataUrl){ toast('图片处理失败'); return; }
+      pendingImage = dataUrl;
+      renderUploadPreview();
+      renderStorageHint();
+      toast('图片已添加');
+    });
+  });
+
+  /* 头像上传 */
+  $('#avatarFileInput').addEventListener('change', function(){
+    var file = this.files && this.files[0];
+    this.value = '';
+    if(!file) return;
+    if(!/^image\//.test(file.type)){ toast('请选择图片文件'); return; }
+    var target = avatarUploadTarget;
+    avatarUploadTarget = null;
+    compressImageWithLimit(file, 120, 0.78, 12, function(dataUrl){
+      if(!dataUrl){ toast('图片处理失败'); return; }
+      if(target === 'invite'){
+        state.invite.avatar = dataUrl;
+        renderAvatarRow();
+        save();
+        toast('头像已更新 ✔');
+      }else if(target === 'guest'){
+        guestDraftAvatar = dataUrl;
+        renderGuestAvatarRow();
+        toast('头像已更新 ✔');
+      }
+    });
+  });
+
+  /* 搜索 */
+  $('#searchInput').addEventListener('input', function(){
+    searchQuery = this.value;
+    $('#clearSearch').style.display = searchQuery ? 'flex' : 'none';
+    if(searchQuery.trim()) curCat = '全部';
+    renderCats();
+    renderMenu();
+  });
+
+  $('#clearSearch').addEventListener('click', function(){
+    searchQuery = '';
+    $('#searchInput').value = '';
+    this.style.display = 'none';
+    renderCats();
+    renderMenu();
+    $('#searchInput').focus();
+  });
+
+  /* 邀请昵称实时保存 */
+  $('#inviteNickname').addEventListener('input', function(){
+    state.invite.nickname = this.value.trim().slice(0, 12);
+    save();
+  });
+
+  /* 快捷键 */
+  $('#nameInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); saveName(); }
+    if(e.key === 'Escape'){ closeNameDialog(); }
+  });
+  $('#guestNameInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); saveGuestInfo(); }
+    if(e.key === 'Escape'){ closeGuestDialog(); }
+  });
+  $('#fName').addEventListener('keydown', function(e){ if(e.key === 'Enter') $('#fPrice').focus(); });
+  $('#fPrice').addEventListener('keydown', function(e){ if(e.key === 'Enter') saveItem(); });
+
+  /* 跨标签页同步（同一浏览器多标签页场景） */
+  window.addEventListener('storage', function(e){
+    if(e.key === KEY){
+      try{
+        var d = JSON.parse(e.newValue);
+        if(Array.isArray(d.orders)) state.orders = d.orders;
+        if(d.receipts && typeof d.receipts === 'object') state.receipts = d.receipts;
+      }catch(err){}
+      updateReceivedCount();
+      if($('#receivedSheet').classList.contains('active')) renderReceived();
+      if($('#ordersSheet').classList.contains('active')) renderOrders();
+    }
+  });
+
+  /* ================= 启动 ================= */
+  load();
+  renderAll();
+  renderEmojiRow();
+  renderUploadPreview();
+  bindLongPress();
+  bindNameLongPress();
+
+  $('#brandName').textContent = state.name;
+  if(isGuest) renderGuestBanner();
+})();
+</script>
+</body>
+</html>
